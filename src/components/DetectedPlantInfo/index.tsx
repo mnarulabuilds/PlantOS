@@ -68,7 +68,7 @@ const DetectedPlantInfo: React.FC<DetectedPlantInfoProps> = ({ capturedImage, cl
           }
 
           // If the API explicitly thinks this is not a plant, surface a clearer message.
-          if (plantDetails?.isPlant?.binary === false && (plantDetails.isPlant.probability ?? 0) > 0.6) {
+          if (!plantDetails?.isPlant?.binary && (plantDetails?.isPlant?.probability ?? 0) <= 0.25) {
             throw new Error('This image does not appear to contain a plant. Try focusing on leaves/flowers and improving lighting.');
           }
           
