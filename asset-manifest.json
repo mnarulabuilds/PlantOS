@@ -1,9 +1,9 @@
 {
   "files": {
     "main.css": "/PlantOS/static/css/main.b8479707.css",
-    "main.js": "/PlantOS/static/js/main.f456a27e.js",
+    "main.js": "/PlantOS/static/js/main.426e8bfe.js",
     "static/css/527.161ca230.chunk.css": "/PlantOS/static/css/527.161ca230.chunk.css",
-    "static/js/527.69003f6f.chunk.js": "/PlantOS/static/js/527.69003f6f.chunk.js",
+    "static/js/527.c7d599cf.chunk.js": "/PlantOS/static/js/527.c7d599cf.chunk.js",
     "static/js/441.c5516dd4.chunk.js": "/PlantOS/static/js/441.c5516dd4.chunk.js",
     "static/css/867.e954b9d0.chunk.css": "/PlantOS/static/css/867.e954b9d0.chunk.css",
     "static/js/867.6ee14858.chunk.js": "/PlantOS/static/js/867.6ee14858.chunk.js",
@@ -12,9 +12,9 @@
     "static/media/healthy.jpg": "/PlantOS/static/media/healthy.1772b5c51fef2011cacf.jpg",
     "index.html": "/PlantOS/index.html",
     "main.b8479707.css.map": "/PlantOS/static/css/main.b8479707.css.map",
-    "main.f456a27e.js.map": "/PlantOS/static/js/main.f456a27e.js.map",
+    "main.426e8bfe.js.map": "/PlantOS/static/js/main.426e8bfe.js.map",
     "527.161ca230.chunk.css.map": "/PlantOS/static/css/527.161ca230.chunk.css.map",
-    "527.69003f6f.chunk.js.map": "/PlantOS/static/js/527.69003f6f.chunk.js.map",
+    "527.c7d599cf.chunk.js.map": "/PlantOS/static/js/527.c7d599cf.chunk.js.map",
     "441.c5516dd4.chunk.js.map": "/PlantOS/static/js/441.c5516dd4.chunk.js.map",
     "867.e954b9d0.chunk.css.map": "/PlantOS/static/css/867.e954b9d0.chunk.css.map",
     "867.6ee14858.chunk.js.map": "/PlantOS/static/js/867.6ee14858.chunk.js.map",
@@ -22,6 +22,6 @@
   },
   "entrypoints": [
     "static/css/main.b8479707.css",
-    "static/js/main.f456a27e.js"
+    "static/js/main.426e8bfe.js"
   ]
 }
