@@ -1,5 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import './ErrorBoundary.css';
+import { reportError } from '../../lib/telemetry';
 
 interface Props {
   children: ReactNode;
@@ -24,16 +24,15 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    // Log error to console and potentially to error reporting service
-    console.error('ErrorBoundary caught an error:', error, errorInfo);
-    
+    reportError(error, { area: 'error-boundary', componentStack: errorInfo.componentStack?.slice(0, 1000) });
+    if (process.env.NODE_ENV !== 'production') {
+      console.error('ErrorBoundary caught an error:', error, errorInfo);
+    }
+
     this.setState({
       error,
       errorInfo,
     });
-
-    // Here you could send the error to an error reporting service
-    // Example: Sentry.captureException(error, { contexts: { errorInfo } });
   }
 
   handleRetry = () => {
@@ -43,28 +42,30 @@ class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       // Custom fallback UI
-      if (this.props.fallback) {
+      if (this.props.fallback !== undefined) {
         return this.props.fallback;
       }
 
       return (
-        <div className="error-boundary">
+        <div className="error-boundary" role="alert">
           <div className="error-boundary-content">
             <div className="error-icon">🌱💥</div>
             <h2>Oops! Something went wrong</h2>
             <p>
-              PlantOS encountered an unexpected error. Don't worry, your plant data is safe!
+              PlantOS encountered an unexpected error. Don&apos;t worry, your saved plants are safe.
             </p>
             
             <div className="error-actions">
-              <button 
-                className="retry-button" 
+              <button
+                type="button"
+                className="retry-button"
                 onClick={this.handleRetry}
               >
                 Try Again
               </button>
-              <button 
-                className="reload-button" 
+              <button
+                type="button"
+                className="reload-button"
                 onClick={() => window.location.reload()}
               >
                 Reload App

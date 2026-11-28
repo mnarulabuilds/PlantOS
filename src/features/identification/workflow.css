@@ -1,0 +1,244 @@
+.uploadCanvas {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.scan-card {
+  width: 100%;
+  max-width: 980px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(255, 255, 255, 0.78) 45%,
+      rgba(255, 255, 255, 0.9) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.scan-hint {
+  margin: 10px 0 6px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.source-options,
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.sourceButton {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid rgba(20, 48, 36, 0.2);
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.sourceButton:hover {
+  transform: translateY(-1px);
+}
+
+.sourceButton.selected {
+  border-color: var(--green);
+  background: rgba(46, 204, 113, 0.14);
+  box-shadow: var(--shadow-sm);
+}
+
+.sourceButton:focus-visible,
+.scan-card button:focus-visible,
+.image-dropzone:focus-within {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.scan-card button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.image-dropzone {
+  display: flex;
+  min-height: 190px;
+  margin: 20px 0;
+  padding: 24px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 2px dashed rgba(20, 48, 36, 0.35);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.52);
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+}
+
+.image-dropzone:hover {
+  border-color: var(--green);
+  background: rgba(46, 204, 113, 0.08);
+}
+
+.image-dropzone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.upload-icon {
+  color: var(--green);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.upload-help {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.mediaGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.infoButton {
+  padding: 10px 18px;
+  background: linear-gradient(135deg, rgba(58, 166, 255, 0.92), rgba(255, 111, 177, 0.6));
+  color: var(--text-inverse);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.captureButton {
+  padding: 12px 22px;
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.95), rgba(0, 209, 122, 0.75));
+  color: var(--text-inverse);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.discardButton {
+  padding: 10px 18px;
+  background: linear-gradient(135deg, rgba(255, 77, 79, 0.92), rgba(255, 176, 32, 0.7));
+  color: var(--text-inverse);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.uploadButton {
+  padding: 10px 18px;
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.85), rgba(58, 166, 255, 0.55));
+  color: var(--text-inverse);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.infoButton:hover,
+.captureButton:hover,
+.discardButton:hover,
+.uploadButton:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.infoButton:active,
+.captureButton:active,
+.discardButton:active,
+.uploadButton:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+.imageCanvas {
+  width: 100%;
+  height: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.imageCanvas .optimized-image-container {
+  max-width: 720px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.imageCanvas figcaption {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: medium;
+  font-weight: bold;
+  font-style: oblique;
+}
+
+.mediaGroup {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.mediaGroup video {
+  width: 100%;
+  max-width: 720px;
+  max-height: 440px;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+@media (max-width: 860px) {
+  .mediaGroup video {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .scan-card {
+    padding: 14px;
+  }
+
+  .source-options,
+  .button-group {
+    gap: 8px;
+  }
+
+  .sourceButton,
+  .button-group button {
+    flex: 1 1 140px;
+  }
+}

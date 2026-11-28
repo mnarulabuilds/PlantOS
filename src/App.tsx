@@ -1,38 +1,32 @@
-import React, { useState, useEffect, Suspense, lazy } from "react";
-import "./App.css";
+"use client";
+
+import React, { Suspense, lazy, useEffect, useState } from "react";
+import Image from "next/image";
+import dynamic from "next/dynamic";
 import leaf from "./healthy.jpg";
-import { usePlantStore } from "./stores/plantStore";
+import { usePlantStore, useHistory, useOffline } from "./stores/plantStore";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import LoadingSpinner from "./components/common/LoadingSpinner";
+import IdentificationWorkflow from "./features/identification/components/IdentificationWorkflow";
 
-// Lazy load components for better performance
-const Canvas = lazy(() => import("./components/Canvas"));
-const PlantScenery = lazy(() => import("./components/Scenery"));
+// p5 needs `window`, so the decorative scenery is client-only.
+const PlantScenery = dynamic(() => import("./components/Scenery"), { ssr: false });
 const PlantHistory = lazy(() => import("./components/plant/PlantHistory"));
 
 const App: React.FC = () => {
-  const { appState, setOffline } = usePlantStore();
+  const offline = useOffline();
+  const setOffline = usePlantStore((state) => state.setOffline);
+  const historyCount = useHistory().length;
   const [showHistory, setShowHistory] = useState(false);
 
-  const updateShowHistory = (history: boolean) => () => {
-    setShowHistory(history);
-  };
-
   useEffect(() => {
-    const updateOnlineStatus = () => {
-      setOffline(!navigator.onLine);
-    };
-
-    window.addEventListener("online", updateOnlineStatus);
-    window.addEventListener("offline", updateOnlineStatus);
-
-    // Initial check for online status
-    updateOnlineStatus();
-
-    // Cleanup event listeners on component unmount
+    const update = () => setOffline(!navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    update();
     return () => {
-      window.removeEventListener("online", updateOnlineStatus);
-      window.removeEventListener("offline", updateOnlineStatus);
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
     };
   }, [setOffline]);
 
@@ -40,59 +34,44 @@ const App: React.FC = () => {
     <ErrorBoundary>
       <div className="App">
         <header className="App-header">
-          <img src={leaf} className="App-logo" alt="Healthy Leaves" />
+          <Image src={leaf} className="App-logo" alt="" width={80} height={80} priority />
           <div className="header-content">
             <h1 className="App-title">Plant OS</h1>
-            <h4 className="App-subtitle">
-              Know your plant better through AI-powered insights.
-            </h4>
+            <p className="App-subtitle">Know your plant better through AI-powered insights.</p>
           </div>
           <div className="header-actions">
-            <button 
-              className="history-button"
-              onClick={updateShowHistory(true)}
-              title="View Plant History"
-            >
-              📚 History
+            <button type="button" className="history-button" onClick={() => setShowHistory(true)}>
+              <span aria-hidden="true">📚</span> History{historyCount > 0 && ` (${historyCount})`}
             </button>
-            {appState.offline && (
-              <div className="offline-indicator">
+            {offline && (
+              <div className="offline-indicator" role="status">
                 📶 Offline
               </div>
             )}
           </div>
         </header>
+
         <main className="mainContent">
-          <ErrorBoundary fallback={
-            <div className="canvas-error">
-              <p>Camera component failed to load. Please refresh the page.</p>
-            </div>
-          }>
-            <Suspense fallback={<LoadingSpinner message="Loading camera..." />}>
-              <Canvas offline={appState.offline} />
-            </Suspense>
+          <ErrorBoundary
+            fallback={
+              <div className="canvas-error" role="alert">
+                <p>The identification tool failed to load. Please refresh the page.</p>
+              </div>
+            }
+          >
+            <IdentificationWorkflow offline={offline} />
           </ErrorBoundary>
         </main>
-        <footer className="App-footer">
-          <ErrorBoundary fallback={
-            <div className="scenery-error">
-              <p>Interactive scenery is temporarily unavailable.</p>
-            </div>
-          }>
-            <Suspense fallback={<LoadingSpinner message="Loading scenery..." />}>
-              <PlantScenery />
-            </Suspense>
+
+        <footer className="App-footer" aria-hidden="true">
+          <ErrorBoundary fallback={null}>
+            <PlantScenery />
           </ErrorBoundary>
         </footer>
-        
+
         {showHistory && (
-          <Suspense fallback={<LoadingSpinner message="Loading plant history..." />}>
-            <PlantHistory 
-              onClose={updateShowHistory(false)}
-              onSelectPlant={(plant) => {
-                // Could open detailed view here
-              }}
-            />
+          <Suspense fallback={<LoadingSpinner message="Loading plant history…" />}>
+            <PlantHistory onClose={() => setShowHistory(false)} />
           </Suspense>
         )}
       </div>
