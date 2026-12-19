@@ -6,7 +6,8 @@ import { getServerConfig } from "../../../src/server/config";
 import { logger } from "../../../src/server/logger";
 import { getCareProvider } from "../../../src/server/providers/registry";
 import { getRateLimiter } from "../../../src/server/rateLimit";
-import { clientKey } from "../../../src/server/requestGuards";
+import { assertSameOrigin, clientKey } from "../../../src/server/requestGuards";
+import { redactSensitiveText } from "../../../src/server/redact";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ const careCache = new TtlCache<CareInfo | null>(500, 24 * 60 * 60 * 1000);
 export async function GET(request: Request) {
   try {
     const config = getServerConfig();
+    assertSameOrigin(request, config.allowedOrigins);
     const limit = getRateLimiter("care", config.careRateLimitPerMinute).check(clientKey(request));
     if (!limit.allowed) throw new RateLimitError(limit.retryAfterSeconds);
 
@@ -37,7 +39,10 @@ export async function GET(request: Request) {
       cached !== undefined
         ? cached
         : await provider.getCare(name, { signal: request.signal }).catch((error: unknown) => {
-            logger.warn("provider.care.failed", { provider: provider.id, error: String(error) });
+            logger.warn("provider.care.failed", {
+              provider: provider.id,
+              error: redactSensitiveText(String(error)),
+            });
             throw new ProviderUnavailableError("Care information is temporarily unavailable.");
           });
     if (cached === undefined) careCache.set(key, care);

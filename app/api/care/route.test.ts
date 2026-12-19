@@ -22,6 +22,15 @@ describe("GET /api/care", () => {
     expect((await GET(new Request(`http://localhost/api/care?name=${"x".repeat(121)}`))).status).toBe(400);
   });
 
+  it("blocks cross-origin care requests", async () => {
+    const response = await GET(
+      new Request("http://localhost/api/care?name=rose", {
+        headers: { origin: "https://evil.test", host: "localhost" },
+      }),
+    );
+    expect(response.status).toBe(403);
+  });
+
   it("reports when care is not configured", async () => {
     expect((await GET(new Request("http://localhost/api/care?name=rose"))).status).toBe(503);
   });

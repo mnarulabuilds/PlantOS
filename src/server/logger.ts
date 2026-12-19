@@ -1,4 +1,5 @@
 import "server-only";
+import { redactSensitiveValue } from "./redact";
 
 type Level = "debug" | "info" | "warn" | "error";
 type Fields = Record<string, unknown>;
@@ -14,7 +15,10 @@ function minimumLevel(): number {
 
 function redact(fields: Fields): Fields {
   return Object.fromEntries(
-    Object.entries(fields).map(([key, value]) => [key, SECRET_KEYS.test(key) ? "[redacted]" : value]),
+    Object.entries(fields).map(([key, value]) => [
+      key,
+      SECRET_KEYS.test(key) ? "[redacted]" : redactSensitiveValue(value),
+    ]),
   );
 }
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { redactSensitiveText } from "./redact";
 
 export interface RetryOptions {
   retries: number;
@@ -50,7 +51,7 @@ export async function fetchWithRetry(
       const response = await fetch(url, { cache: "no-store", ...buildInit(), signal });
       if (response.ok) return response;
       const body = await response.text().catch(() => "");
-      lastError = new HttpError(response.status, body.slice(0, 500));
+      lastError = new HttpError(response.status, redactSensitiveText(body.slice(0, 500)));
       if (!RETRYABLE_STATUS.has(response.status)) throw lastError;
     } catch (error) {
       if (error instanceof HttpError && !RETRYABLE_STATUS.has(error.status)) throw error;

@@ -9,7 +9,12 @@ const saved = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]))
 function upload(file?: File, headers: Record<string, string> = {}) {
   const form = new FormData();
   if (file) form.append("image", file);
-  return new Request("http://localhost/api/identify", { method: "POST", body: form, headers });
+  const contentLength = headers["content-length"] ?? String((file?.size ?? 0) + 256);
+  return new Request("http://localhost/api/identify", {
+    method: "POST",
+    body: form,
+    headers: { ...headers, "content-length": contentLength },
+  });
 }
 const png = () => new File([pngBytes()], "plant.png", { type: "image/png" });
 
@@ -34,7 +39,13 @@ describe("POST /api/identify", () => {
   });
 
   it("rejects non-multipart bodies", async () => {
-    const response = await POST(new Request("http://localhost/api/identify", { method: "POST", body: "x" }));
+    const response = await POST(
+      new Request("http://localhost/api/identify", {
+        method: "POST",
+        body: "x",
+        headers: { "content-length": "1" },
+      }),
+    );
     expect(response.status).toBe(400);
   });
 
@@ -90,5 +101,24 @@ describe("POST /api/identify", () => {
     const response = await POST(upload(png(), { "x-forwarded-for": "9.9.9.9" }));
     expect(response.status).toBe(429);
     expect(response.headers.get("Retry-After")).toBeTruthy();
+  });
+
+  it("rejects uploads with missing or oversized content-length before trusting the body", async () => {
+    const missing = new Request("http://localhost/api/identify", {
+      method: "POST",
+      headers: { "content-type": "multipart/form-data; boundary=x" },
+      body: "x",
+    });
+    missing.headers.delete("content-length");
+    expect((await POST(missing)).status).toBe(411);
+
+    const oversized = await POST(
+      new Request("http://localhost/api/identify", {
+        method: "POST",
+        headers: { "content-length": String(10 * 1024 * 1024 + 128 * 1024) },
+        body: "x",
+      }),
+    );
+    expect(oversized.status).toBe(413);
   });
 });

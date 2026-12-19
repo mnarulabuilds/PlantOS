@@ -15,6 +15,8 @@ export interface ServerConfig {
   careRateLimitPerMinute: number;
   /** Extra origins allowed to call the API, e.g. a preview deployment. */
   allowedOrigins: string[];
+  /** When true, rate limiting may use proxy forwarding headers. */
+  trustProxy: boolean;
 }
 
 function readInt(value: string | undefined, fallback: number, min: number, max: number): number {
@@ -42,5 +44,6 @@ export function getServerConfig(env: NodeJS.ProcessEnv = process.env): ServerCon
       .split(",")
       .map((origin) => origin.trim())
       .filter(Boolean),
+    trustProxy: ["1", "true", "yes"].includes((env.TRUST_PROXY ?? "").trim().toLowerCase()),
   };
 }

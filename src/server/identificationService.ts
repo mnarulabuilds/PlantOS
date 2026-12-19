@@ -7,6 +7,7 @@ import {
   ProviderUnavailableError,
 } from "../lib/errors";
 import { logger } from "./logger";
+import { redactSensitiveText } from "./redact";
 import type { IdentificationImage, IdentificationProvider } from "./providers/types";
 
 export interface IdentifyOptions {
@@ -47,7 +48,7 @@ export async function identifyWithProviders(
         requestId: options.requestId,
         provider: provider.id,
         durationMs: Date.now() - started,
-        error: error instanceof Error ? error.message : String(error),
+        error: redactSensitiveText(error instanceof Error ? error.message : String(error)),
         status: error instanceof Object && "status" in error ? (error as { status: unknown }).status : undefined,
       });
     }

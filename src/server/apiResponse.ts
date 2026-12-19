@@ -2,6 +2,7 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { AppError, RateLimitError } from "../lib/errors";
 import { logger } from "./logger";
+import { redactSensitiveText } from "./redact";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -19,8 +20,8 @@ export function jsonError(error: unknown, requestId?: string) {
   }
   logger.error("api.unhandled", {
     requestId,
-    error: error instanceof Error ? error.message : String(error),
-    stack: error instanceof Error ? error.stack : undefined,
+    error: redactSensitiveText(error instanceof Error ? error.message : String(error)),
+    stack: error instanceof Error && error.stack ? redactSensitiveText(error.stack) : undefined,
   });
   return NextResponse.json(
     { error: "Something went wrong. Please try again.", code: "UNKNOWN", retryable: true },

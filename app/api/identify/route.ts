@@ -24,7 +24,20 @@ export async function POST(request: Request) {
     const limit = getRateLimiter("identify", config.identifyRateLimitPerMinute).check(clientKey(request));
     if (!limit.allowed) throw new RateLimitError(limit.retryAfterSeconds);
 
-    const contentLength = Number(request.headers.get("content-length") || 0);
+    const contentLengthHeader = request.headers.get("content-length");
+    if (contentLengthHeader === null || contentLengthHeader.trim() === "") {
+      throw new AppError("A Content-Length header is required for image uploads.", {
+        code: "BAD_REQUEST",
+        status: 411,
+      });
+    }
+    if (!/^\d+$/.test(contentLengthHeader.trim())) {
+      throw new AppError("Content-Length must be a non-negative integer.", {
+        code: "BAD_REQUEST",
+        status: 400,
+      });
+    }
+    const contentLength = Number(contentLengthHeader);
     if (contentLength > SERVER_MAX_IMAGE_BYTES + 64 * 1024) {
       throw new InvalidImageError("Image must be 10 MB or smaller.", 413);
     }
@@ -36,6 +49,9 @@ export async function POST(request: Request) {
       throw new AppError("Send a valid multipart image upload.", { code: "BAD_REQUEST", status: 400 });
     }
     if (!(uploaded instanceof File)) throw new InvalidImageError("An image file is required.");
+    if (uploaded.size > SERVER_MAX_IMAGE_BYTES) {
+      throw new InvalidImageError("Image must be 10 MB or smaller.", 413);
+    }
 
     const bytes = new Uint8Array(await uploaded.arrayBuffer());
     const info = inspectImage(bytes, uploaded.type || undefined);

@@ -98,15 +98,16 @@ export function inspectImage(bytes: Uint8Array, declaredType?: string): ImageInf
 
   const size =
     type === "image/png" ? readPngSize(bytes) : type === "image/jpeg" ? readJpegSize(bytes) : readWebpSize(bytes);
-  if (size) {
-    if (size.width < MIN_IMAGE_DIMENSION || size.height < MIN_IMAGE_DIMENSION) {
-      throw new InvalidImageError(
-        `Image is too small to identify. Use a photo at least ${MIN_IMAGE_DIMENSION}×${MIN_IMAGE_DIMENSION} pixels.`,
-      );
-    }
-    if (size.width > MAX_IMAGE_DIMENSION || size.height > MAX_IMAGE_DIMENSION) {
-      throw new InvalidImageError(`Image dimensions must be ${MAX_IMAGE_DIMENSION} pixels or less.`);
-    }
+  if (!size) {
+    throw new InvalidImageError("The image dimensions could not be read. Use a complete JPEG, PNG, or WebP photo.");
+  }
+  if (size.width < MIN_IMAGE_DIMENSION || size.height < MIN_IMAGE_DIMENSION) {
+    throw new InvalidImageError(
+      `Image is too small to identify. Use a photo at least ${MIN_IMAGE_DIMENSION}×${MIN_IMAGE_DIMENSION} pixels.`,
+    );
+  }
+  if (size.width > MAX_IMAGE_DIMENSION || size.height > MAX_IMAGE_DIMENSION) {
+    throw new InvalidImageError(`Image dimensions must be ${MAX_IMAGE_DIMENSION} pixels or less.`);
   }
   return { type, ...size };
 }

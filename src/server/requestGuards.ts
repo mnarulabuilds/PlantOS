@@ -1,10 +1,38 @@
 import "server-only";
 import { AppError } from "../lib/errors";
 
-/** Best-effort client identifier for rate limiting. */
-export function clientKey(request: Request): string {
+function envFlag(name: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  const value = env[name]?.trim().toLowerCase();
+  return value === "1" || value === "true" || value === "yes";
+}
+
+/** True only when the process sits behind a reverse proxy that overwrites forwarding headers. */
+export function trustsProxy(env: NodeJS.ProcessEnv = process.env): boolean {
+  return envFlag("TRUST_PROXY", env);
+}
+
+function firstForwardedAddress(request: Request): string | undefined {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || request.headers.get("x-real-ip") || "anonymous";
+  if (forwarded) return forwarded;
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const vercelIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercelIp) return vercelIp;
+  return undefined;
+}
+
+/**
+ * Rate-limit key. Raw `x-forwarded-for` / `x-real-ip` are ignored unless
+ * `TRUST_PROXY` is set, because any client can spoof those headers.
+ * Vercel overwrites those headers, so `VERCEL=1` is treated as a trusted proxy.
+ */
+export function clientKey(request: Request, env: NodeJS.ProcessEnv = process.env): string {
+  if (trustsProxy(env) || env.VERCEL === "1") {
+    const forwarded = firstForwardedAddress(request);
+    if (forwarded) return forwarded;
+  }
+  const host = request.headers.get("host")?.trim().toLowerCase();
+  return host ? `direct:${host}` : "direct";
 }
 
 /**
@@ -22,7 +50,9 @@ export function assertSameOrigin(request: Request, allowedOrigins: string[] = []
   const origin = request.headers.get("origin");
   if (!origin) return;
 
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const host = trustsProxy()
+    ? (request.headers.get("x-forwarded-host") ?? request.headers.get("host"))
+    : request.headers.get("host");
   let originHost: string;
   try {
     originHost = new URL(origin).host;

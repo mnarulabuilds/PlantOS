@@ -11,7 +11,8 @@ export interface RateLimitResult {
  *
  * This protects a single server instance. On serverless or multi-instance
  * deployments, replace the Map with a shared store (Redis/Upstash) behind the
- * same interface.
+ * same interface. Client keys come from `clientKey()`, which ignores
+ * `x-forwarded-for` unless `TRUST_PROXY` is enabled.
  */
 export class RateLimiter {
   private readonly windows = new Map<string, { count: number; resetAt: number }>();

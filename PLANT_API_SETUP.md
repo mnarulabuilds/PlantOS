@@ -31,7 +31,8 @@ in browser bundles.
 - Uploaded images are validated, forwarded, and discarded. Nothing is written
   to disk.
 - `/api/identify` is limited to `IDENTIFY_RATE_LIMIT_PER_MINUTE` (default 10)
-  per client IP; `/api/care` to `CARE_RATE_LIMIT_PER_MINUTE` (default 30).
+  per client; `/api/care` to `CARE_RATE_LIMIT_PER_MINUTE` (default 30). Client
+  identity uses `x-forwarded-for` only when `TRUST_PROXY` is enabled.
 
 ## Deploying
 

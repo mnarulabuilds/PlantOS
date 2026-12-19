@@ -62,6 +62,7 @@ describe("inspectImage", () => {
     expect(() => inspectImage(pngBytes(), "image/jpeg")).toThrow(/does not match/);
     expect(() => inspectImage(pngBytes(10, 10))).toThrow(/too small/);
     expect(() => inspectImage(jpegBytes(9000, 100))).toThrow(/8000/);
+    expect(() => inspectImage(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]))).toThrow(/dimensions could not be read/);
   });
 });
 
@@ -111,9 +112,22 @@ describe("request guards", () => {
     ).not.toThrow();
   });
 
-  it("derives a client key from proxy headers", () => {
-    expect(clientKey(request({ "x-forwarded-for": "1.2.3.4, 10.0.0.1" }))).toBe("1.2.3.4");
-    expect(clientKey(request({}))).toBe("anonymous");
+  it("ignores spoofable forwarding headers unless TRUST_PROXY is set", () => {
+    expect(clientKey(request({ "x-forwarded-for": "1.2.3.4, 10.0.0.1" }))).toBe("direct");
+    expect(clientKey(request({ "x-real-ip": "8.8.8.8", host: "plantos.local" }))).toBe("direct:plantos.local");
+    expect(clientKey(request({}))).toBe("direct");
+    expect(
+      clientKey(
+        request({ "x-forwarded-for": "1.2.3.4, 10.0.0.1" }),
+        { TRUST_PROXY: "true" } as unknown as NodeJS.ProcessEnv,
+      ),
+    ).toBe("1.2.3.4");
+    expect(
+      clientKey(
+        request({ "x-vercel-forwarded-for": "9.9.9.9" }),
+        { VERCEL: "1" } as unknown as NodeJS.ProcessEnv,
+      ),
+    ).toBe("9.9.9.9");
   });
 });
 
