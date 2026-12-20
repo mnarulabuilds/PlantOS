@@ -151,3 +151,11 @@ describe("registry", () => {
     expect(config.providerRetries).toBe(2);
   });
 });
+
+it.each(["3s", "2.5", "0x10", "1e3", "9007199254740992"])(
+  "uses the default rate limit for malformed configuration %s",
+  (value) => {
+    const config = getServerConfig({ NODE_ENV: "test", CARE_RATE_LIMIT_PER_MINUTE: value });
+    expect(config.careRateLimitPerMinute).toBe(30);
+  },
+);

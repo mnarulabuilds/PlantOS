@@ -3,6 +3,7 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
+import { useStorageUnavailable } from "./stores/historyStorage";
 import leaf from "./healthy.jpg";
 import { usePlantStore, useHistory, useOffline } from "./stores/plantStore";
 import ErrorBoundary from "./components/common/ErrorBoundary";
@@ -14,6 +15,7 @@ const PlantScenery = dynamic(() => import("./components/Scenery"), { ssr: false 
 const PlantHistory = lazy(() => import("./components/plant/PlantHistory"));
 
 const App: React.FC = () => {
+  const storageUnavailable = useStorageUnavailable();
   const offline = useOffline();
   const setOffline = usePlantStore((state) => state.setOffline);
   const historyCount = useHistory().length;
@@ -51,6 +53,9 @@ const App: React.FC = () => {
           </div>
         </header>
 
+        {storageUnavailable && (
+          <p role="alert">Local storage is unavailable. Changes to history and settings will be lost on reload.</p>
+        )}
         <main className="mainContent">
           <ErrorBoundary
             fallback={

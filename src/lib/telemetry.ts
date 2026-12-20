@@ -17,11 +17,12 @@ function enabled(): boolean {
 
 function send(payload: TelemetryPayload & { path?: string; at?: string }): void {
   if (!enabled()) return;
-  const body = JSON.stringify({ ...payload, path: window.location.pathname, at: new Date().toISOString() });
   try {
+    const body = JSON.stringify({ ...payload, path: window.location.pathname, at: new Date().toISOString() });
     const blob = new Blob([body], { type: "application/json" });
     if (navigator.sendBeacon?.(ENDPOINT, blob)) return;
-    void fetch(ENDPOINT, { method: "POST", body, keepalive: true, headers: { "Content-Type": "application/json" } });
+    void fetch(ENDPOINT, { method: "POST", body, keepalive: true, headers: { "Content-Type": "application/json" } })
+      .catch(() => undefined);
   } catch {
     // Telemetry must never break the app.
   }

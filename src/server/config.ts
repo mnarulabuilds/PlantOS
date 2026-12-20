@@ -20,8 +20,9 @@ export interface ServerConfig {
 }
 
 function readInt(value: string | undefined, fallback: number, min: number, max: number): number {
-  const parsed = Number.parseInt(value ?? "", 10);
-  if (!Number.isFinite(parsed)) return fallback;
+  if (!value || !/^-?\d+$/.test(value.trim())) return fallback;
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed)) return fallback;
   return Math.min(max, Math.max(min, parsed));
 }
 

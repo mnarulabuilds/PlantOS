@@ -1,3 +1,4 @@
+import { guardHistoryStorage } from "./historyStorage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";
@@ -141,7 +142,7 @@ export const usePlantStore = create<PlantStore>()(
     {
       name: "plant-store",
       version: 2,
-      storage: createJSONStorage(() => indexedDbStorage),
+      storage: createJSONStorage(() => guardHistoryStorage(indexedDbStorage)),
       partialize: (state) => ({ history: state.history, preferences: state.preferences }),
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Record<string, unknown>;

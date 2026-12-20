@@ -13,6 +13,9 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   progress,
   step 
 }) => {
+  const percent = progress !== undefined && Number.isFinite(progress)
+    ? Math.round(Math.min(100, Math.max(0, progress)))
+    : undefined;
   return (
     <div className={`pos-loading pos-loading--${size}`} role="status" aria-live="polite">
       <div className="pos-loading-indicator" aria-hidden="true">
@@ -25,15 +28,15 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
         <h3 className="pos-loading-title">{message}</h3>
         {step && <p className="pos-loading-step">{step}</p>}
         
-        {progress !== undefined && (
+        {percent !== undefined && (
           <div className="pos-loading-progress">
-            <div className="pos-loading-progressBar">
+            <div className="pos-loading-progressBar" role="progressbar" aria-label={message} aria-valuenow={percent}>
               <div 
                 className="pos-loading-progressFill" 
-                style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+                style={{ width: `${percent}%` }}
               />
             </div>
-            <span className="pos-loading-progressText">{Math.round(progress)}%</span>
+            <span className="pos-loading-progressText">{percent}%</span>
           </div>
         )}
       </div>

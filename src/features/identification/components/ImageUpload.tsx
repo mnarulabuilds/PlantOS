@@ -24,7 +24,7 @@ export function ImageUpload({ onSelect, disabled }: Props) {
         className={dragging ? "image-dropzone image-dropzone--active" : "image-dropzone"}
         onDragEnter={(event) => {
           event.preventDefault();
-          setDragging(true);
+          if (!disabled) setDragging(true);
         }}
         onDragOver={(event) => event.preventDefault()}
         onDragLeave={() => setDragging(false)}

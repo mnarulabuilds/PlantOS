@@ -9,7 +9,7 @@ const SENSITIVE_ASSIGNMENT =
   /((?:api[-_]?key|authorization|bearer|token|secret|password)\s*[:=]\s*)([^\s,;&]+)/gi;
 
 export function redactSensitiveText(value: string): string {
-  return value.replace(SENSITIVE_QUERY, "$1[redacted]").replace(SENSITIVE_ASSIGNMENT, "$1[redacted]");
+  return value.replace(/\b(Bearer|Basic)\s+[^\s,;]+/gi, "$1 [redacted]").replace(SENSITIVE_QUERY, "$1[redacted]").replace(SENSITIVE_ASSIGNMENT, "$1[redacted]");
 }
 
 export function redactSensitiveValue(value: unknown, depth = 0): unknown {
@@ -20,7 +20,7 @@ export function redactSensitiveValue(value: unknown, depth = 0): unknown {
     return Object.fromEntries(
       Object.entries(value as Record<string, unknown>).map(([key, item]) => [
         key,
-        redactSensitiveValue(item, depth + 1),
+        /key|secret|token|authorization|password|cookie/i.test(key) ? "[redacted]" : redactSensitiveValue(item, depth + 1),
       ]),
     );
   }

@@ -1,11 +1,11 @@
 import "server-only";
-import { redactSensitiveValue } from "./redact";
+import { redactSensitiveText, redactSensitiveValue } from "./redact";
 
 type Level = "debug" | "info" | "warn" | "error";
 type Fields = Record<string, unknown>;
 
 const LEVELS: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };
-const SECRET_KEYS = /key|secret|token|authorization|password/i;
+const SECRET_KEYS = /key|secret|token|authorization|password|cookie/i;
 
 function minimumLevel(): number {
   const configured = (process.env.LOG_LEVEL ?? "").toLowerCase() as Level;
@@ -32,7 +32,7 @@ function write(level: Level, message: string, fields: Fields = {}): void {
   const line = JSON.stringify({
     time: new Date().toISOString(),
     level,
-    message,
+    message: redactSensitiveText(message),
     service: "plantos",
     ...redact(fields),
   });
